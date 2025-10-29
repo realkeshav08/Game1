@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import './index.css';
 
 // Game configuration
@@ -815,6 +815,17 @@ function App() {
   const [lives, setLives] = useState(3);
   const [timeLeft, setTimeLeft] = useState(GAME_CONFIG.TIME_LIMIT);
 
+  // Stable callbacks to avoid re-creating Phaser game due to prop identity changes
+  const handleScoreUpdate = useCallback((nextScore: number) => {
+    setScore(nextScore);
+  }, []);
+  const handleLivesUpdate = useCallback((nextLives: number) => {
+    setLives(nextLives);
+  }, []);
+  const handleTimeUpdate = useCallback((nextTime: number) => {
+    setTimeLeft(nextTime);
+  }, []);
+
   const startGame = () => {
     setGameState('playing');
     setScore(0);
@@ -841,13 +852,13 @@ function App() {
     setGameState('menu');
   };
 
-  const handleGameOver = () => {
+  const handleGameOver = useCallback(() => {
     setGameState('gameOver');
-  };
+  }, []);
 
-  const handleVictory = () => {
+  const handleVictory = useCallback(() => {
     setGameState('victory');
-  };
+  }, []);
 
   return (
     <div style={{ 
@@ -883,9 +894,9 @@ function App() {
             overflow: 'hidden'
           }}>
             <PhaserGame
-              onScoreUpdate={setScore}
-              onLivesUpdate={setLives}
-              onTimeUpdate={setTimeLeft}
+              onScoreUpdate={handleScoreUpdate}
+              onLivesUpdate={handleLivesUpdate}
+              onTimeUpdate={handleTimeUpdate}
               onGameOver={handleGameOver}
               onVictory={handleVictory}
             />
